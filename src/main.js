@@ -9,13 +9,8 @@ import { fileURLToPath } from "node:url";
 import { TorController } from "./tor.js";
 import { WarpLane, WARP_PROXY_PORT } from "./warp.js";
 import {
-  applyAndQuit,
   bindUpdater,
-  checkForUpdates,
-  installUpdate,
-  openReleasePage,
   startUpdateLoop,
-  updateState,
 } from "./updater.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -77,7 +72,6 @@ function applyLaunchAtLogin() {
 
 function snapshot() {
   return {
-    version: app.getVersion(),
     platform: process.platform,
     tor: tor ? { ...tor.state } : { phase: "idle" },
     warp: warp ? { ...warp.state } : { present: false, enabled: false },
@@ -88,7 +82,6 @@ function snapshot() {
       control: `http://${CONTROL_HOST}:${endpoint.port}`,
     },
     config,
-    update: { ...updateState },
   };
 }
 
@@ -315,13 +308,6 @@ function registerIpc() {
       return { ok: false, error: error.message };
     }
   });
-  ipcMain.handle("dip:update-check", () => checkForUpdates({ manual: true }));
-  ipcMain.handle("dip:update-install", () => installUpdate());
-  ipcMain.handle("dip:update-apply", () => ({ ok: applyAndQuit() }));
-  ipcMain.handle("dip:update-page", () => {
-    shell.openExternal(openReleasePage());
-    return true;
-  });
   ipcMain.handle("dip:quit", () => {
     quitApp();
     return true;
@@ -340,10 +326,8 @@ async function main() {
 
   await app.whenReady();
   warp = new WarpLane();
-  bindUpdater((state) => {
+  bindUpdater(() => {
     push(true);
-    if (state.status === "ready") logLine(`update ${state.version} staged`);
-    if (state.status === "error" && state.error) logLine(`update: ${state.error}`);
   });
 
   registerIpc();

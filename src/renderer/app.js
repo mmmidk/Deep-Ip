@@ -18,14 +18,6 @@ const ui = {
   warpState: $("warp-state"),
   warpHint: $("warp-hint"),
   warpToggle: $("warp-toggle"),
-  version: $("version"),
-  updateTag: $("update-tag"),
-  updateCheck: $("update-check"),
-  updateInstall: $("update-install"),
-  updateApply: $("update-apply"),
-  updateBar: $("update-bar"),
-  updateFill: $("update-fill"),
-  updateHint: $("update-hint"),
   launch: $("launch"),
   tray: $("tray"),
   log: $("log"),
@@ -45,10 +37,6 @@ function setText(node, value) {
 
 function setClass(node, name, on) {
   if (node.classList.contains(name) !== on) node.classList.toggle(name, on);
-}
-
-function setHidden(node, hidden) {
-  if (node.hidden !== hidden) node.hidden = hidden;
 }
 
 function toast(message) {
@@ -78,7 +66,6 @@ function render(state) {
   last = state;
   const tor = state.tor || {};
   const warp = state.warp || {};
-  const update = state.update || {};
   const copy = phaseCopy(tor);
 
   setText(ui.statusLabel, copy.label);
@@ -120,39 +107,6 @@ function render(state) {
     warp.present
       ? warp.error || "WARP is optional. Tor stays the default lane."
       : "Cloudflare WARP is not installed. Tor carries everything on its own.",
-  );
-
-  setText(ui.version, state.version || "0.0.0");
-
-  const status = update.status || "idle";
-  const tagMap = {
-    idle: ["idle", ""],
-    checking: ["checking", "warn"],
-    current: ["up to date", "on"],
-    available: [`${update.version} available`, "warn"],
-    downloading: [`${update.progress || 0}%`, "warn"],
-    verifying: ["verifying", "warn"],
-    extracting: ["extracting", "warn"],
-    ready: [`${update.version} ready`, "on"],
-    error: ["update failed", "bad"],
-  };
-  const [tagText, tagCls] = tagMap[status] || ["idle", ""];
-  setText(ui.updateTag, tagText);
-  ui.updateTag.className = `tag ${tagCls}`.trim();
-
-  setHidden(ui.updateInstall, status !== "available");
-  setHidden(ui.updateApply, status !== "ready");
-  setHidden(ui.updateBar, !["downloading", "verifying", "extracting"].includes(status));
-  if (ui.updateFill) ui.updateFill.style.width = `${update.progress || 0}%`;
-  setText(
-    ui.updateHint,
-    status === "error"
-      ? update.error || "feed unreachable"
-      : status === "ready"
-        ? "Restart and apply swaps the install folder."
-        : status === "downloading"
-          ? `${update.version} downloading`
-          : "Updates check every six hours.",
   );
 
   if (document.activeElement !== ui.launch) ui.launch.checked = Boolean(state.config?.launchAtLogin);
@@ -226,27 +180,6 @@ for (const button of document.querySelectorAll("[data-copy]")) {
     toast("copied");
   });
 }
-
-ui.updateCheck.addEventListener("click", () =>
-  withBusy("update", async () => {
-    const result = await window.deepIp.checkUpdate();
-    if (!result.ok) toast(result.error || "check failed");
-    else toast(result.update ? `${result.version} available` : "up to date");
-  }),
-);
-
-ui.updateInstall.addEventListener("click", () =>
-  withBusy("update", async () => {
-    const result = await window.deepIp.installUpdate();
-    if (!result.ok) toast(result.error || "install failed");
-    else toast("staged, restart to apply");
-  }),
-);
-
-ui.updateApply.addEventListener("click", async () => {
-  const result = await window.deepIp.applyUpdate();
-  if (!result.ok) toast("nothing staged");
-});
 
 ui.launch.addEventListener("change", () => window.deepIp.setConfig({ launchAtLogin: ui.launch.checked }));
 ui.tray.addEventListener("change", () => window.deepIp.setConfig({ keepInTray: ui.tray.checked }));
