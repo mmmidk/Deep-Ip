@@ -53,6 +53,7 @@ function copyTree(src, dest) {
       copyTree(from, to);
     } else {
       fs.copyFileSync(from, to);
+      if (process.platform !== "win32") fs.chmodSync(to, fs.statSync(from).mode);
     }
   }
 }
@@ -136,6 +137,10 @@ async function stageTor(resources, targetName) {
   fs.rmSync(torDir, { recursive: true, force: true });
   copyTree(torWork, torDir);
   fs.rmSync(path.join(torDir, ".bundle-version"), { force: true });
+  const name = process.platform === "win32" ? "tor.exe" : "tor";
+  for (const exe of [path.join(torDir, "tor", name), path.join(torDir, "tor", "tor", name)]) {
+    if (fs.existsSync(exe)) fs.chmodSync(exe, 0o755);
+  }
   return torDir;
 }
 

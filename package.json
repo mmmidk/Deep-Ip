@@ -1,7 +1,7 @@
 {
   "name": "deep-ip",
   "productName": "Deep-Ip",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "description": "Standalone Tor egress for deepcode. Bundles its own Tor, exposes one local proxy endpoint.",

@@ -22,9 +22,9 @@ Cloudflare WARP is optional. If `warp-cli` is already on the machine, the Second
 
 | System | File |
 | --- | --- |
-| Windows 10/11 x64 | `Deep-Ip-0.1.0-win-x64.zip` |
-| macOS Apple silicon | `Deep-Ip-0.1.0-mac-arm64.zip` |
-| Linux x64 | `Deep-Ip-0.1.0-linux-x64.zip` |
+| Windows 10/11 x64 | `Deep-Ip-0.1.1-win-x64.zip` |
+| macOS Apple silicon | `Deep-Ip-0.1.1-mac-arm64.zip` |
+| Linux x64 | `Deep-Ip-0.1.1-linux-x64.zip` |
 
 All three are on the [releases page](https://github.com/mmmidk/deep-ip/releases/latest). Unzip anywhere and run `Deep-Ip`. The folder is the install; settings and Tor data live in the user profile. To update, download the newer zip and replace the folder.
 
