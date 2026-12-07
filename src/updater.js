@@ -61,16 +61,11 @@ async function fetchJson(url) {
 }
 
 const PLATFORM_KEY =
-  process.platform === "win32"
-    ? "win32-x64"
-    : process.platform === "darwin"
-      ? `darwin-${process.arch === "arm64" ? "arm64" : "x64"}`
-      : "linux-x64";
+  process.platform === "win32" ? "win32-x64" : process.platform === "darwin" ? "darwin-arm64" : "linux-x64";
 
 function assetName(version) {
   if (PLATFORM_KEY === "win32-x64") return `Deep-Ip-${version}-win-x64.zip`;
   if (PLATFORM_KEY === "darwin-arm64") return `Deep-Ip-${version}-mac-arm64.zip`;
-  if (PLATFORM_KEY === "darwin-x64") return `Deep-Ip-${version}-mac-x64.zip`;
   return `Deep-Ip-${version}-linux-x64.zip`;
 }
 

@@ -23,13 +23,12 @@ Cloudflare WARP is optional. If `warp-cli` is already on the machine, the Second
 | System | File |
 | --- | --- |
 | Windows 10/11 x64 | `Deep-Ip-0.1.0-win-x64.zip` |
-| macOS arm64 | `Deep-Ip-0.1.0-mac-arm64.zip` |
-| macOS x64 | `Deep-Ip-0.1.0-mac-x64.zip` |
+| macOS Apple silicon | `Deep-Ip-0.1.0-mac-arm64.zip` |
 | Linux x64 | `Deep-Ip-0.1.0-linux-x64.zip` |
 
-All four are on the [releases page](https://github.com/mmmidk/deep-ip/releases/latest). Unzip anywhere and run `Deep-Ip`. The folder is the install; settings and Tor data live in the user profile. To update, download the newer zip and replace the folder.
+All three are on the [releases page](https://github.com/mmmidk/deep-ip/releases/latest). Unzip anywhere and run `Deep-Ip`. The folder is the install; settings and Tor data live in the user profile. To update, download the newer zip and replace the folder.
 
-The macOS builds are not signed, so the first launch needs right-click, Open. The Linux build needs a desktop session with a tray.
+There is no Intel Mac build. The macOS build is unsigned, so the first launch needs right-click, Open. The Linux build needs a desktop session with a tray.
 
 ## Build
 
@@ -41,9 +40,9 @@ node build/package-platform.mjs --target win32-x64
 node build/archive.mjs --target win32-x64
 ```
 
-Targets are `win32-x64`, `darwin-arm64`, `darwin-x64` and `linux-x64`. `fetch-tor.mjs` reads the Tor dist index for the current expert bundle and falls back to a pinned version if the index cannot be reached. `archive.mjs` writes the zip and merges the entry into `release/latest.json`, so building one platform does not drop the others.
+Targets are `win32-x64`, `darwin-arm64` and `linux-x64`. `fetch-tor.mjs` reads the Tor dist index for the current expert bundle and falls back to a pinned version if the index cannot be reached. `archive.mjs` writes the zip and merges the entry into `release/latest.json`, so building one platform does not drop the others.
 
-The release workflow builds all four on their own runners and publishes the zips with a manifest that carries a sha256 and size per platform.
+The release workflow builds all three on their own runners and publishes the zips with a manifest that carries a sha256 and size per platform.
 
 ## Layout
 

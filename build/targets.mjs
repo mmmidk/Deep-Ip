@@ -24,15 +24,6 @@ export const TARGETS = {
     exe: "deep-ip",
     archive: (version) => `Deep-Ip-${version}-mac-arm64.zip`,
   },
-  "darwin-x64": {
-    platform: "darwin",
-    arch: "x64",
-    torBundle: "macos-x86_64",
-    electronZip: `electron-v${ELECTRON_VERSION}-darwin-x64.zip`,
-    electronUrl: `https://github.com/electron/electron/releases/download/v${ELECTRON_VERSION}/electron-v${ELECTRON_VERSION}-darwin-x64.zip`,
-    exe: "deep-ip",
-    archive: (version) => `Deep-Ip-${version}-mac-x64.zip`,
-  },
   "linux-x64": {
     platform: "linux",
     arch: "x64",
