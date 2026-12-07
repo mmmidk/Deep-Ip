@@ -1,0 +1,114 @@
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: win32-x64
+            artifact: win-x64
+          - os: macos-14
+            target: darwin-arm64
+            artifact: mac-arm64
+          - os: macos-13
+            target: darwin-x64
+            artifact: mac-x64
+          - os: ubuntu-latest
+            target: linux-x64
+            artifact: linux-x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: install
+        run: npm ci
+
+      - name: icons
+        run: node build/make-icon.mjs
+
+      - name: tor
+        run: node build/fetch-tor.mjs --target ${{ matrix.target }}
+
+      - name: stage
+        run: node build/package-platform.mjs --target ${{ matrix.target }}
+
+      - name: archive
+        run: node build/archive.mjs --target ${{ matrix.target }}
+
+      - name: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: release/Deep-Ip-*.zip
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: assets
+          merge-multiple: true
+
+      - name: manifest
+        run: |
+          node - <<'EOF'
+          const fs = require("fs");
+          const crypto = require("crypto");
+          const path = require("path");
+          const version = JSON.parse(fs.readFileSync("package.json", "utf8")).version;
+          const keys = {
+            "win-x64": "win32-x64",
+            "mac-arm64": "darwin-arm64",
+            "mac-x64": "darwin-x64",
+            "linux-x64": "linux-x64",
+          };
+          const assets = {};
+          for (const file of fs.readdirSync("assets")) {
+            if (!file.endsWith(".zip")) continue;
+            const lane = Object.keys(keys).find((k) => file.includes(`-${k}.zip`));
+            if (!lane) continue;
+            const full = path.join("assets", file);
+            const body = fs.readFileSync(full);
+            assets[keys[lane]] = {
+              name: file,
+              size: body.length,
+              sha256: crypto.createHash("sha256").update(body).digest("hex"),
+              url: `https://github.com/mmmidk/deep-ip/releases/download/v${version}/${file}`,
+            };
+          }
+          if (Object.keys(assets).length !== 4) {
+            throw new Error(`manifest has ${Object.keys(assets).length} of 4 lanes`);
+          }
+          fs.writeFileSync("assets/latest.json", JSON.stringify({ version, notes: `Deep-Ip ${version}`, assets }, null, 2) + "\n");
+          EOF
+
+      - name: publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          gh release create "v$VERSION" \
+            --title "Deep-Ip $VERSION" \
+            --notes "Bundled Tor egress for deepcode. No Tor or WARP install required." \
+            assets/*.zip assets/latest.json || \
+          gh release upload "v$VERSION" assets/*.zip assets/latest.json --clobber

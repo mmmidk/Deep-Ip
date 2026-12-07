@@ -1,0 +1,28 @@
+{
+  "name": "deep-ip",
+  "productName": "Deep-Ip",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Standalone Tor egress for deepcode. Bundles its own Tor, exposes one local proxy endpoint.",
+  "license": "MIT",
+  "author": {
+    "name": "mmmidk",
+    "url": "https://github.com/mmmidk"
+  },
+  "homepage": "https://github.com/mmmidk/deep-ip",
+  "main": "src/main.js",
+  "scripts": {
+    "icon": "node build/make-icon.mjs",
+    "tor": "node build/fetch-tor.mjs --target win32-x64",
+    "build": "node build/package-platform.mjs --target win32-x64 && node build/archive.mjs --target win32-x64",
+    "build:win": "node build/package-platform.mjs --target win32-x64 && node build/archive.mjs --target win32-x64",
+    "build:mac": "node build/package-platform.mjs --target darwin-arm64 && node build/archive.mjs --target darwin-arm64",
+    "build:mac-x64": "node build/package-platform.mjs --target darwin-x64 && node build/archive.mjs --target darwin-x64",
+    "build:linux": "node build/package-platform.mjs --target linux-x64 && node build/archive.mjs --target linux-x64"
+  },
+  "devDependencies": {
+    "png2icons": "2.0.1",
+    "resedit": "3.1.1"
+  }
+}
