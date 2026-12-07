@@ -1,6 +1,3 @@
-// Archives the staged tree and rewrites release/latest.json. The manifest is
-// platform-keyed so one file serves every OS; a single-target build merges into
-// whatever the manifest already holds instead of clobbering the other lanes.
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -14,7 +11,7 @@ function hashFile(file) {
   return hash.digest("hex");
 }
 
-function zip(targetName, root, out) {
+function zip(root, out) {
   fs.rmSync(out, { force: true });
   if (process.platform === "win32") {
     const sevenZip = ["C:\\Program Files\\7-Zip\\7z.exe", "C:\\Program Files (x86)\\7-Zip\\7z.exe"].find((bin) =>
@@ -60,7 +57,7 @@ function main() {
   fs.mkdirSync(RELEASE, { recursive: true });
   const name = target.archive(version);
   const out = path.join(RELEASE, name);
-  zip(targetName, stage, out);
+  zip(stage, out);
 
   const size = fs.statSync(out).size;
   if (size < 8 * 1024 * 1024) throw new Error(`archive is ${size} bytes, under the 8MB gate`);
@@ -72,9 +69,7 @@ function main() {
     try {
       const previous = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
       if (previous && typeof previous === "object") manifest = { ...manifest, ...previous };
-    } catch {
-      // corrupt manifest gets rebuilt
-    }
+    } catch {}
   }
   manifest.version = version;
   manifest.notes = manifest.notes || `Deep-Ip ${version}`;

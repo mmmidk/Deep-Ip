@@ -1,6 +1,3 @@
-// Resolves the current Tor expert bundle per platform, caches it, extracts it
-// into build/work/<target>/tor. The dist index is read first so a Tor release
-// bump does not 404 the build; the pinned version is the offline fallback.
 import fs from "node:fs";
 import fsp from "node:fs/promises";
 import path from "node:path";
@@ -71,8 +68,7 @@ function untarGz(buffer, dest) {
   return new Promise((resolve, reject) => {
     const tmp = path.join(CACHE, `.tor-${process.pid}.tar`);
     fs.writeFileSync(tmp, buffer);
-    const args = process.platform === "win32" ? ["-xzf", tmp, "-C", dest] : ["-xzf", tmp, "-C", dest];
-    execFile("tar", args, { windowsHide: true, timeout: 300000 }, (error, _out, stderr) => {
+    execFile("tar", ["-xzf", tmp, "-C", dest], { windowsHide: true, timeout: 300000 }, (error, _out, stderr) => {
       fs.rmSync(tmp, { force: true });
       if (error) reject(new Error(stderr?.trim() || error.message));
       else resolve();

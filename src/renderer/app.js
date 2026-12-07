@@ -1,6 +1,3 @@
-// Renderer state layer. One snapshot from main, diffed into the DOM. No
-// framework, no virtual tree: the surface is small enough that direct writes
-// stay cheaper than a reconciler, and every transition stays visible.
 const $ = (id) => document.getElementById(id);
 
 const ui = {
@@ -56,10 +53,6 @@ function phaseCopy(tor) {
   if (tor.phase === "stopping") return { label: "stopping", cls: "working" };
   if (tor.phase === "error") return { label: "error", cls: "error" };
   return { label: "ready", cls: "ready" };
-}
-
-function endpointReady(state) {
-  return Boolean(state.tor && state.tor.phase === "ready" && state.tor.httpPort);
 }
 
 function render(state) {
@@ -131,9 +124,7 @@ function appendLog(entry) {
 async function refresh() {
   try {
     render(await window.deepIp.state());
-  } catch {
-    // main process restarting
-  }
+  } catch {}
 }
 
 async function withBusy(kind, fn) {

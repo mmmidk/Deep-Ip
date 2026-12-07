@@ -1,9 +1,5 @@
-// Optional Cloudflare WARP lane. WARP is never required: it is used only when
-// the CLI is already present, and the Tor lane stays the default. Proxy mode
-// gives 127.0.0.1:40000 without touching the system network stack.
 import { execFile } from "node:child_process";
 import fs from "node:fs";
-import path from "node:path";
 
 const WARP_PROXY_PORT = 40000;
 const CLI_CANDIDATES = [
@@ -55,8 +51,6 @@ export class WarpLane {
 
   async enable() {
     if (!this.binary) throw new Error("WARP CLI is not installed");
-    // Proxy mode keeps WARP out of the system tunnel and exposes it on a port
-    // this app can hand to a client as a second lane.
     await this.run(["mode", "proxy"]).catch(() => {});
     await this.run(["connect"]);
     const started = Date.now();

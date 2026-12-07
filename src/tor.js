@@ -1,10 +1,3 @@
-// Bundled Tor lifecycle plus exit-identity rotation.
-//
-// Tor is shipped inside resources/tor so nothing has to be installed. The
-// controller owns a control port with cookie auth, which is what makes NEWNYM
-// usable: without it a "rotate" is just a new TCP connection over the same
-// three-guard circuit, which is why some rotations look like they changed
-// nothing.
 import { EventEmitter } from "node:events";
 import { spawn } from "node:child_process";
 import fs from "node:fs";
@@ -109,8 +102,6 @@ export class TorController extends EventEmitter {
     await fsp.mkdir(this.dataDir, { recursive: true });
     await fsp.mkdir(this.logDir, { recursive: true });
 
-    // Deep-Ip owns a dedicated range. The default Tor ports stay free for
-    // other Tor instances on the machine, so both can run at once.
     const socks = await this.freePort(19050);
     const http = await this.freePort(18118);
     const control = await this.freePort(19051);
@@ -230,17 +221,12 @@ export class TorController extends EventEmitter {
           this.emitState({ bootstrap: progress });
         }
         if (/PROGRESS=100/.test(reply)) return true;
-      } catch {
-        // control port not up yet
-      }
+      } catch {}
       await sleep(700);
     }
     throw new Error("tor bootstrap timed out");
   }
 
-  // Tor's HTTPTunnelPort is CONNECT-only; it does not forward absolute-form
-  // GETs. So the check opens a CONNECT tunnel, wraps it in TLS, and speaks
-  // HTTP/1.1 inside. No agent stack, no global proxy state.
   proxyTlsGet(host, pathName, { timeout = 14_000 } = {}) {
     return new Promise((resolve, reject) => {
       const socket = net.connect({ host: "127.0.0.1", port: this.ports.http });
@@ -363,8 +349,6 @@ export class TorController extends EventEmitter {
     await this.control("SIGNAL NEWNYM");
     this.emitState({ rotateCount: this.state.rotateCount + 1, lastRotateAt: Date.now() });
 
-    // A fresh circuit still needs a moment before the exit is usable; poll
-    // until the exit IP actually changes instead of trusting the signal.
     const deadline = Date.now() + 40_000;
     let ip = null;
     while (Date.now() < deadline) {
@@ -374,9 +358,7 @@ export class TorController extends EventEmitter {
           ip = egress.ip;
           break;
         }
-      } catch {
-        // circuit rebuilding
-      }
+      } catch {}
       await sleep(1500);
     }
     if (!ip) {
@@ -421,8 +403,6 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-// Minimal chunked decoder for the egress probe. Tor's tunnel can hand back a
-// chunked body even with Connection: close, and JSON.parse needs it flattened.
 function dechunk(text) {
   let out = "";
   let index = 0;

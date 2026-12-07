@@ -326,7 +326,8 @@ async function main() {
 
   await app.whenReady();
   warp = new WarpLane();
-  bindUpdater(() => {
+  bindUpdater((state) => {
+    if (state.status === "available") logLine(`update ${state.version} available`);
     push(true);
   });
 

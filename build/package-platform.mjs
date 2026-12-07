@@ -1,7 +1,3 @@
-// Stages a runnable Deep-Ip tree: Electron runtime, app source, bundled Tor,
-// icons. Windows gets the icon and version resource stamped into the exe;
-// macOS gets the bundle renamed and its Info.plist rewritten; Linux just gets
-// the executable renamed and the mode bit set.
 import fs from "node:fs";
 import fsp from "node:fs/promises";
 import path from "node:path";
@@ -66,7 +62,7 @@ async function extract(zip, dest) {
   await run("tar", ["-xf", zip, "-C", dest], { windowsHide: true, timeout: 300000 });
 }
 
-async function runtimeFor(targetName, target, workDir) {
+async function runtimeFor(target, workDir) {
   const local = process.env.DEEP_IP_ELECTRON_RUNTIME;
   if (local && fs.existsSync(local)) {
     console.log(`[stage] runtime from ${local}`);
@@ -192,7 +188,7 @@ async function main() {
   await fsp.rm(stage, { recursive: true, force: true });
   await fsp.mkdir(stage, { recursive: true });
 
-  const runtime = await runtimeFor(targetName, target, workDir);
+  const runtime = await runtimeFor(target, workDir);
 
   let resources;
   if (target.platform === "darwin") {

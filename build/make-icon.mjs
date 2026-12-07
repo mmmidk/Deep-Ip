@@ -1,5 +1,3 @@
-// Generates the Deep-Ip mark without native image tooling. Pure Node raster:
-// supersampled RGBA, written as PNG, then png2icons for .ico and .icns.
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
@@ -11,7 +9,7 @@ const png2icons = require("png2icons");
 
 const OUT = path.join(ROOT, "build", "icon");
 const SRC = path.join(ROOT, "brand", "logo.svg");
-const SS = 4; // supersample factor
+const SS = 4;
 const SIZE = 1024;
 
 function crc32(buf) {
@@ -36,8 +34,8 @@ function png(width, height, rgba) {
   const ihdr = Buffer.alloc(13);
   ihdr.writeUInt32BE(width, 0);
   ihdr.writeUInt32BE(height, 4);
-  ihdr[8] = 8; // bit depth
-  ihdr[9] = 6; // RGBA
+  ihdr[8] = 8;
+  ihdr[9] = 6;
   const stride = width * 4;
   const raw = Buffer.alloc((stride + 1) * height);
   for (let y = 0; y < height; y += 1) {
@@ -66,22 +64,18 @@ function mix(a, b, t) {
   ];
 }
 
-// Mark: rounded dark tile, light orbit ring with a gap, light exit node on the
-// gap, small centre dot. Flat monochrome so it reads at 16px.
 const BG = [0x0b, 0x0b, 0x0e];
 const RING = [0xe8, 0xe8, 0xe8];
 const NODE = [0xfa, 0xfa, 0xfa];
 const INK = [0x05, 0x05, 0x07];
 
 function sample(wx, wy) {
-  // wx, wy in 0..1 design space
   const cx = 0.5;
   const cy = 0.5;
   const dx = wx - cx;
   const dy = wy - cy;
   const r = Math.hypot(dx, dy);
 
-  // tile
   const inset = 0.02;
   const radius = 0.235;
   const qx = Math.abs(wx - 0.5) - (0.5 - inset - radius);
@@ -92,11 +86,10 @@ function sample(wx, wy) {
 
   let color = BG;
 
-  // orbit ring, thickness .038, gap around the exit node at -35deg
   const ringR = 0.315;
   const ringT = 0.038;
   const ringA = 1 - smooth(ringT - 0.004, ringT + 0.004, Math.abs(r - ringR));
-  const angle = Math.atan2(dy, dx); // -PI..PI
+  const angle = Math.atan2(dy, dx);
   const gapCenter = -0.62;
   let gap = Math.abs(angle - gapCenter);
   if (gap > Math.PI) gap = 2 * Math.PI - gap;
@@ -104,7 +97,6 @@ function sample(wx, wy) {
   const ring = ringA * gapMask;
   color = mix(color, RING, ring);
 
-  // exit node
   const nodeX = cx + Math.cos(gapCenter) * ringR;
   const nodeY = cy + Math.sin(gapCenter) * ringR;
   const nodeR = 0.072;
@@ -112,7 +104,6 @@ function sample(wx, wy) {
   const node = 1 - smooth(nodeR - 0.004, nodeR + 0.004, dNode);
   color = mix(color, NODE, node);
 
-  // inner dot
   const dDot = Math.hypot(dx, dy);
   const dotA = 1 - smooth(0.105, 0.113, dDot);
   color = mix(color, INK, dotA);
@@ -164,7 +155,6 @@ function main() {
   fs.writeFileSync(pngPath, big);
   console.log(`[icon] ${pngPath} ${(big.length / 1024).toFixed(1)} KB`);
 
-  // small runtime/tray mark
   fs.writeFileSync(path.join(OUT, "icon-256.png"), render(256));
   fs.writeFileSync(path.join(OUT, "icon-64.png"), render(64));
 
@@ -179,7 +169,6 @@ function main() {
     console.log(`[icon] icon.icns ${(icns.length / 1024).toFixed(1)} KB`);
   }
 
-  // documentation copy of the same mark
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <rect x="10" y="10" width="492" height="492" rx="120" fill="#0b0b0e"/>
   <circle cx="256" cy="256" r="161" fill="none" stroke="#e8e8e8" stroke-width="19"
