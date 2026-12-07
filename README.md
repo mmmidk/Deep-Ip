@@ -22,10 +22,9 @@ WARP is optional. If Cloudflare's CLI is present, Deep-Ip can bring up a second 
 
 | System | File | Download |
 | --- | --- | --- |
-| Windows 10/11 x64 | `Deep-Ip-0.1.0-win-x64.zip` | [Download](https://github.com/mmmidk/deep-ip/releases/latest/download/Deep-Ip-0.1.0-win-x64.zip) |
-| macOS Apple Silicon | `Deep-Ip-0.1.0-mac-arm64.zip` | [Download](https://github.com/mmmidk/deep-ip/releases/latest/download/Deep-Ip-0.1.0-mac-arm64.zip) |
-| macOS Intel | `Deep-Ip-0.1.0-mac-x64.zip` | [Download](https://github.com/mmmidk/deep-ip/releases/latest/download/Deep-Ip-0.1.0-mac-x64.zip) |
-| Linux x64 | `Deep-Ip-0.1.0-linux-x64.zip` | [Download](https://github.com/mmmidk/deep-ip/releases/latest/download/Deep-Ip-0.1.0-linux-x64.zip) |
+| Windows 10/11 x64 | `Deep-Ip-0.1.0-win-x64.zip` | [Download](https://github.com/mmmidk/Deep-Ip/releases/latest/download/Deep-Ip-0.1.0-win-x64.zip) |
+
+macOS and Linux archives are not published yet. Build them from source with the commands below.
 
 Unzip anywhere and run `Deep-Ip` (`deep-ip.exe` on Windows). It is portable: the install folder is the app, user data lives in the OS profile.
 
@@ -41,7 +40,7 @@ node build/archive.mjs --target win32-x64
 
 Targets: `win32-x64`, `darwin-arm64`, `darwin-x64`, `linux-x64`. The Tor bundle version is resolved from `dist.torproject.org` at build time and pinned to the last known good release as a fallback.
 
-Releases are built by `.github/workflows/release.yml` on a `v*` tag: four lanes, one merged `latest.json`, published with `gh`.
+The Windows release is built locally with `npm run build:win` and published to the `v0.1.0` release together with `latest.json`, which the updater reads from `releases/latest/download/latest.json`.
 
 ## Layout
 
