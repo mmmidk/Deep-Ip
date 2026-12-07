@@ -193,12 +193,12 @@ function showWindow() {
 function createWindow() {
   const iconPath = path.join(RESOURCES, "icons", "icon.png");
   window = new BrowserWindow({
-    width: 1000,
-    height: 700,
-    minWidth: 860,
+    width: 760,
+    height: 820,
+    minWidth: 680,
     minHeight: 600,
     show: false,
-    backgroundColor: "#0b0c10",
+    backgroundColor: "#050507",
     title: "Deep-Ip",
     icon: fs.existsSync(iconPath) ? iconPath : undefined,
     autoHideMenuBar: true,

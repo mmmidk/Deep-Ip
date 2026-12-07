@@ -11,12 +11,12 @@
       <header class="top">
         <div class="brand">
           <svg class="mark" viewBox="0 0 512 512" aria-hidden="true">
-            <rect x="10" y="10" width="492" height="492" rx="120" fill="#12131a" />
-            <circle cx="256" cy="256" r="161" fill="none" stroke="#3dd6c4" stroke-width="19"
-              stroke-dasharray="832 180" stroke-dashoffset="96" stroke-linecap="round" />
-            <circle cx="355" cy="196" r="37" fill="#ffb34d" />
-            <circle cx="256" cy="256" r="58" fill="#0b0c10" />
-            <circle cx="256" cy="256" r="32" fill="none" stroke="#8ff0e6" stroke-width="8" />
+            <rect x="10" y="10" width="492" height="492" rx="112" fill="#0b0b0e" />
+            <circle cx="256" cy="256" r="158" fill="none" stroke="#fafafa" stroke-width="14"
+              stroke-dasharray="820 176" stroke-dashoffset="92" stroke-linecap="round" opacity="0.85" />
+            <circle cx="352" cy="198" r="30" fill="#fafafa" opacity="0.55" />
+            <circle cx="256" cy="256" r="56" fill="#050507" />
+            <circle cx="256" cy="256" r="30" fill="none" stroke="#fafafa" stroke-width="7" opacity="0.7" />
           </svg>
           <div class="brand-text">
             <h1>Deep-Ip</h1>
@@ -29,100 +29,89 @@
         </div>
       </header>
 
-      <main>
-        <section class="card hero">
-          <div class="hero-main">
-            <div class="label">Current exit</div>
-            <div class="ip" id="ip">—</div>
-            <div class="meta" id="meta">waiting for bootstrap</div>
-          </div>
-          <div class="hero-actions">
-            <button class="primary" id="rotate">
-              <span class="spin" id="rotate-spin"></span>
-              <span id="rotate-label">New identity</span>
-            </button>
-            <button class="ghost" id="restart">Restart tunnel</button>
-          </div>
-        </section>
+      <section class="block exit">
+        <div class="label">Current exit</div>
+        <div class="ip" id="ip">—</div>
+        <div class="meta" id="meta">waiting for bootstrap</div>
+        <div class="actions">
+          <button class="primary" id="rotate">
+            <span class="spin" id="rotate-spin"></span>
+            <span id="rotate-label">New identity</span>
+          </button>
+          <button class="ghost" id="restart">Restart tunnel</button>
+        </div>
+      </section>
 
-        <section class="grid">
-          <div class="card">
-            <div class="card-head">
-              <h2>Endpoint</h2>
-              <span class="tag" id="endpoint-state">offline</span>
-            </div>
-            <div class="row">
-              <div class="row-text">
-                <span class="row-label">HTTP proxy</span>
-                <code id="http-proxy">—</code>
-              </div>
-              <button class="mini" data-copy="http">Copy</button>
-            </div>
-            <div class="row">
-              <div class="row-text">
-                <span class="row-label">SOCKS5</span>
-                <code id="socks-proxy">—</code>
-              </div>
-              <button class="mini" data-copy="socks">Copy</button>
-            </div>
-            <p class="hint">Point deepcode at the HTTP proxy. Nothing else to install.</p>
-          </div>
+      <section class="block">
+        <div class="block-head">
+          <h2>Endpoint</h2>
+          <span class="tag" id="endpoint-state">offline</span>
+        </div>
+        <div class="row">
+          <span class="row-label">HTTP proxy</span>
+          <code id="http-proxy">—</code>
+          <button class="mini" data-copy="http">Copy</button>
+        </div>
+        <div class="row">
+          <span class="row-label">SOCKS5</span>
+          <code id="socks-proxy">—</code>
+          <button class="mini" data-copy="socks">Copy</button>
+        </div>
+        <p class="hint">Point deepcode at the HTTP proxy. Nothing else to install.</p>
+      </section>
 
-          <div class="card">
-            <div class="card-head">
-              <h2>Second lane</h2>
-              <span class="tag" id="warp-state">not found</span>
-            </div>
-            <p class="hint" id="warp-hint">Cloudflare WARP is optional. Tor is the default lane.</p>
-            <button class="ghost wide" id="warp-toggle" disabled>Enable WARP</button>
-          </div>
-        </section>
+      <section class="block">
+        <div class="block-head">
+          <h2>Second lane</h2>
+          <span class="tag" id="warp-state">not found</span>
+        </div>
+        <div class="row">
+          <p class="hint tight" id="warp-hint">Cloudflare WARP is optional. Tor is the default lane.</p>
+          <button class="mini" id="warp-toggle" disabled>Enable WARP</button>
+        </div>
+      </section>
 
-        <section class="card">
-          <div class="card-head">
-            <h2>Update</h2>
-            <span class="tag" id="update-tag">idle</span>
+      <section class="block">
+        <div class="block-head">
+          <h2>Update</h2>
+          <span class="tag" id="update-tag">idle</span>
+        </div>
+        <div class="row">
+          <span class="row-label">Installed</span>
+          <code id="version">0.0.0</code>
+          <div class="row-actions">
+            <button class="mini" id="update-check">Check</button>
+            <button class="mini" id="update-install" hidden>Install</button>
+            <button class="mini" id="update-apply" hidden>Restart and apply</button>
           </div>
-          <div class="row">
-            <div class="row-text">
-              <span class="row-label">Installed</span>
-              <code id="version">0.0.0</code>
-            </div>
-            <div class="row-actions">
-              <button class="mini" id="update-check">Check</button>
-              <button class="mini primary-mini" id="update-install" hidden>Install</button>
-              <button class="mini primary-mini" id="update-apply" hidden>Restart and apply</button>
-            </div>
-          </div>
-          <div class="bar" id="update-bar" hidden><span id="update-fill"></span></div>
-          <p class="hint" id="update-hint">Updates check every six hours.</p>
-        </section>
+        </div>
+        <div class="bar" id="update-bar" hidden><span id="update-fill"></span></div>
+        <p class="hint" id="update-hint">Updates check every six hours.</p>
+      </section>
 
-        <section class="card">
-          <div class="card-head"><h2>Behaviour</h2></div>
-          <label class="switch">
-            <input type="checkbox" id="launch" />
-            <span class="track"><span class="thumb"></span></span>
-            <span class="switch-text">Start with the system</span>
-          </label>
-          <label class="switch">
-            <input type="checkbox" id="tray" />
-            <span class="track"><span class="thumb"></span></span>
-            <span class="switch-text">Keep running in the tray</span>
-          </label>
-        </section>
+      <section class="block">
+        <div class="block-head"><h2>Behaviour</h2></div>
+        <label class="switch">
+          <input type="checkbox" id="launch" />
+          <span class="track"><span class="thumb"></span></span>
+          <span class="switch-text">Start with the system</span>
+        </label>
+        <label class="switch">
+          <input type="checkbox" id="tray" />
+          <span class="track"><span class="thumb"></span></span>
+          <span class="switch-text">Keep running in the tray</span>
+        </label>
+      </section>
 
-        <section class="card logs">
-          <div class="card-head">
-            <h2>Log</h2>
-            <button class="mini" id="clear-log">Clear</button>
-          </div>
-          <div class="log" id="log"></div>
-        </section>
-      </main>
-
-      <div class="toast" id="toast"></div>
+      <section class="block">
+        <div class="block-head">
+          <h2>Log</h2>
+          <button class="mini" id="clear-log">Clear</button>
+        </div>
+        <div class="log" id="log"></div>
+      </section>
     </div>
+    <div class="toast" id="toast"></div>
     <script src="app.js"></script>
   </body>
 </html>

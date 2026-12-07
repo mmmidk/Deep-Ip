@@ -109,9 +109,11 @@ export class TorController extends EventEmitter {
     await fsp.mkdir(this.dataDir, { recursive: true });
     await fsp.mkdir(this.logDir, { recursive: true });
 
-    const socks = await this.freePort(9050);
-    const http = await this.freePort(8118);
-    const control = await this.freePort(9051);
+    // Deep-Ip owns a dedicated range. The default Tor ports stay free for
+    // other Tor instances on the machine, so both can run at once.
+    const socks = await this.freePort(19050);
+    const http = await this.freePort(18118);
+    const control = await this.freePort(19051);
     this.ports = { socks, http, control };
 
     const logFile = path.join(this.logDir, "tor.log");

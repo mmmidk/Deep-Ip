@@ -66,13 +66,12 @@ function mix(a, b, t) {
   ];
 }
 
-// Mark: rounded dark tile, cyan orbit ring with a gap, amber exit node on the
-// gap, small centre dot. Reads at 16px because every shape is thick and spaced.
-const BG_TOP = [0x12, 0x13, 0x1a];
-const BG_BOTTOM = [0x08, 0x09, 0x0d];
-const CYAN = [0x3d, 0xd6, 0xc4];
-const AMBER = [0xff, 0xb3, 0x4d];
-const INK = [0x0b, 0x0c, 0x10];
+// Mark: rounded dark tile, light orbit ring with a gap, light exit node on the
+// gap, small centre dot. Flat monochrome so it reads at 16px.
+const BG = [0x0b, 0x0b, 0x0e];
+const RING = [0xe8, 0xe8, 0xe8];
+const NODE = [0xfa, 0xfa, 0xfa];
+const INK = [0x05, 0x05, 0x07];
 
 function sample(wx, wy) {
   // wx, wy in 0..1 design space
@@ -91,13 +90,9 @@ function sample(wx, wy) {
   const tileA = 1 - smooth(-0.0015, 0.0015, dTile);
   if (tileA <= 0) return [0, 0, 0, 0];
 
-  let color = mix(BG_TOP, BG_BOTTOM, smooth(0, 1, wy));
+  let color = BG;
 
-  // soft vignette highlight top-left
-  const glow = smooth(0.85, 0.05, Math.hypot(wx - 0.28, wy - 0.22));
-  color = mix(color, [0x1b, 0x1f, 0x2c], glow * 0.55);
-
-  // orbit ring, thickness .075, gap around the exit node at -35deg
+  // orbit ring, thickness .038, gap around the exit node at -35deg
   const ringR = 0.315;
   const ringT = 0.038;
   const ringA = 1 - smooth(ringT - 0.004, ringT + 0.004, Math.abs(r - ringR));
@@ -107,24 +102,22 @@ function sample(wx, wy) {
   if (gap > Math.PI) gap = 2 * Math.PI - gap;
   const gapMask = smooth(0.30, 0.38, gap);
   const ring = ringA * gapMask;
-  color = mix(color, CYAN, ring);
+  color = mix(color, RING, ring);
 
   // exit node
   const nodeX = cx + Math.cos(gapCenter) * ringR;
   const nodeY = cy + Math.sin(gapCenter) * ringR;
   const nodeR = 0.072;
   const dNode = Math.hypot(wx - nodeX, wy - nodeY);
-  const nodeHalo = 1 - smooth(nodeR * 1.55, nodeR * 1.75, dNode);
-  color = mix(color, [0x2b, 0x23, 0x14], nodeHalo * 0.9);
   const node = 1 - smooth(nodeR - 0.004, nodeR + 0.004, dNode);
-  color = mix(color, AMBER, node);
+  color = mix(color, NODE, node);
 
   // inner dot
   const dDot = Math.hypot(dx, dy);
   const dotA = 1 - smooth(0.105, 0.113, dDot);
   color = mix(color, INK, dotA);
   const dotRing = 1 - smooth(0.013, 0.017, Math.abs(dDot - 0.155));
-  color = mix(color, mix(CYAN, [0x9a, 0xf5, 0xea], 0.35), dotRing * 0.9);
+  color = mix(color, mix(RING, [0xae, 0xae, 0xae], 0.4), dotRing * 0.85);
 
   return [color[0], color[1], color[2], tileA];
 }
@@ -188,18 +181,12 @@ function main() {
 
   // documentation copy of the same mark
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#12131a"/>
-      <stop offset="1" stop-color="#08090d"/>
-    </linearGradient>
-  </defs>
-  <rect x="10" y="10" width="492" height="492" rx="120" fill="url(#bg)"/>
-  <circle cx="256" cy="256" r="161" fill="none" stroke="#3dd6c4" stroke-width="19"
+  <rect x="10" y="10" width="492" height="492" rx="120" fill="#0b0b0e"/>
+  <circle cx="256" cy="256" r="161" fill="none" stroke="#e8e8e8" stroke-width="19"
     stroke-dasharray="832 180" stroke-dashoffset="96" stroke-linecap="round"/>
-  <circle cx="355" cy="196" r="37" fill="#ffb34d"/>
-  <circle cx="256" cy="256" r="58" fill="#0b0c10"/>
-  <circle cx="256" cy="256" r="32" fill="none" stroke="#8ff0e6" stroke-width="8"/>
+  <circle cx="355" cy="196" r="37" fill="#fafafa"/>
+  <circle cx="256" cy="256" r="58" fill="#050507"/>
+  <circle cx="256" cy="256" r="32" fill="none" stroke="#aeaeae" stroke-width="8"/>
 </svg>
 `;
   fs.writeFileSync(SRC, svg);

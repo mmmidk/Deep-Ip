@@ -11,7 +11,7 @@ WARP is optional. If Cloudflare's CLI is present, Deep-Ip can bring up a second 
 ## What it does
 
 - Bundles the Tor expert bundle per platform. No Tor Browser, no system Tor.
-- Publishes `http://127.0.0.1:8118` (HTTP proxy) and `socks5://127.0.0.1:9050` (SOCKS5). Ports move to the next free slot if taken.
+- Publishes `http://127.0.0.1:18118` (HTTP proxy) and `socks5://127.0.0.1:19050` (SOCKS5), with the control port on `19051`. Every port moves to the next free slot if taken, so Deep-Ip and deepcode can run side by side.
 - Rotates the exit: `SIGNAL NEWNYM` on the control port with cookie auth, then polls the egress until the IP actually changes. A rotation that did not change the IP reports a failure instead of pretending.
 - Writes `endpoint.json` to `%APPDATA%\Deep-Ip` and `~/.deep-ip` so a client can discover the proxy and the control token.
 - Control API on `127.0.0.1:8090`: `GET /status`, `GET /proxy`, `POST /rotate` with `X-Deep-Ip-Token`.
