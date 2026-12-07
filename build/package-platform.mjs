@@ -59,7 +59,18 @@ function copyTree(src, dest) {
 
 async function extract(zip, dest) {
   await fsp.mkdir(dest, { recursive: true });
-  await run("tar", ["-xf", zip, "-C", dest], { windowsHide: true, timeout: 300000 });
+  const tarFirst = process.platform === "win32" || process.platform === "darwin";
+  const first = tarFirst
+    ? ["tar", ["-xf", zip, "-C", dest]]
+    : ["unzip", ["-q", "-o", zip, "-d", dest]];
+  const second = tarFirst
+    ? ["unzip", ["-q", "-o", zip, "-d", dest]]
+    : ["tar", ["-xf", zip, "-C", dest]];
+  try {
+    await run(first[0], first[1], { windowsHide: true, timeout: 300000 });
+  } catch {
+    await run(second[0], second[1], { windowsHide: true, timeout: 300000 });
+  }
 }
 
 async function runtimeFor(target, workDir) {
